@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Nexus</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center;overflow:hidden;color:white;background:linear-gradient(135deg,#09001f,#001c3d,#25002e,#002b26);background-size:400% 400%;animation:bg 12s ease infinite}
+@keyframes bg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+.wrap{position:relative;width:min(410px,90vw);padding:2px;border-radius:24px;overflow:hidden}
+.wrap:before{content:"";position:absolute;inset:-60%;background:conic-gradient(from 0deg,transparent 0 72%,#00eaff 78%,#fff 80%,#ff00c8 83%,transparent 89%);animation:run 2.8s linear infinite}
+@keyframes run{to{transform:rotate(360deg)}}
+.card{position:relative;z-index:1;border-radius:22px;padding:34px;background:rgba(7,10,28,.96)}
+.logo{text-align:center;font-size:45px;filter:drop-shadow(0 0 12px #00eaff)}
+h1{text-align:center;margin:0;letter-spacing:4px;font-size:28px}
+.sub{text-align:center;color:#aab4d2;font-size:12px;margin:8px 0 27px}
+input{width:100%;padding:14px;margin:7px 0;border-radius:11px;border:1px solid #394264;background:#080c1e;color:#fff;outline:none}
+input:focus{border-color:#00eaff;box-shadow:0 0 14px #00eaff55}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:11px;color:#fff;font-weight:bold;cursor:pointer}
+.login{background:linear-gradient(90deg,#00a8ff,#7b4dff,#ff00a8)}
+.create{background:linear-gradient(90deg,#00c98d,#00b7ff)}
+.play{font-size:20px;padding:18px;background:linear-gradient(90deg,#ff7a00,#ff00a8,#7b4dff)}
+.status{text-align:center;min-height:20px;margin-top:14px;color:#aab4d2;font-size:12px}
+.small{text-align:center;color:#657092;font-size:10px;margin-top:14px}
+#game{display:none}
+#scare{display:none;position:fixed;inset:0;background:#000;z-index:99;align-items:center;justify-content:center}
+#video{width:100%;height:100%;object-fit:cover;background:#000}
+.close{position:absolute;right:18px;top:18px;width:auto;padding:10px 15px;background:#111c;border:1px solid #fff5;z-index:101}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="loginWrap"><div class="card">
+<div class="logo">✦</div>
+<h1>NEON NEXUS</h1>
+<div class="sub">SECURE GAME LOGIN • ONLINE</div>
+<input id="user" type="text" placeholder="Username" autocomplete="username">
+<input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+<button class="login" id="loginBtn">🔐 LOGIN</button>
+<button class="create" id="createBtn">✨ CREATE ACCOUNT</button>
+<div class="status" id="status">Create an account to begin.</div>
+<div class="small">ALL SYSTEMS OPERATIONAL</div>
+</div></div>
+
+<div class="wrap" id="game"><div class="card">
+<div class="logo">🎮</div>
+<h1>ACCESS GRANTED</h1>
+<div class="sub">Welcome, <b id="name"></b></div>
+<button class="play" id="playBtn">▶ PLAY GAME</button>
+<div class="small">GAME ENGINE READY</div>
+</div></div>
+
+<div id="scare">
+<video id="video" playsinline preload="auto">
+<source src="jumpscare.mp4" type="video/mp4">
+</video>
+<button class="close" id="closeBtn">✕ CLOSE</button>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+let account=JSON.parse(localStorage.getItem("neonAccount")||"null");
+
+function status(text,ok=false){
+ $("status").textContent=text;
+ $("status").style.color=ok?"#58ffb0":"#aab4d2";
+}
+
+$("createBtn").onclick=()=>{
+ const u=$("user").value.trim(),p=$("pass").value;
+ if(!u||!p)return status("Isi username dan password terlebih dahulu.");
+ if(u.length<3)return status("Username minimal 3 karakter.");
+ if(p.length<3)return status("Password minimal 3 karakter.");
+ account={username:u,password:p};
+ localStorage.setItem("neonAccount",JSON.stringify(account));
+ $("pass").value="";
+ status("Account berhasil dibuat! Silakan LOGIN.",true);
+};
+
+$("loginBtn").onclick=()=>{
+ const u=$("user").value.trim(),p=$("pass").value;
+ if(!account)return status("Belum ada akun. Tekan CREATE ACCOUNT dulu.");
+ if(u===account.username&&p===account.password){
+  $("loginWrap").style.display="none";
+  $("game").style.display="block";
+  $("name").textContent=u;
+ }else status("Username atau password salah.");
+};
+
+$("pass").onkeydown=e=>{if(e.key==="Enter")$("loginBtn").click()};
+
+$("playBtn").onclick=async()=>{
+ const v=$("video");
+ $("scare").style.display="flex";
+ try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen()}catch(e){}
+ try{
+  v.currentTime=0;
+  await v.play();
+ }catch(e){
+  $("scare").style.display="none";
+  alert("jumpscare.mp4 belum ditemukan atau format MP4 tidak didukung.");
+ }
+};
+
+$("closeBtn").onclick=()=>{
+ $("video").pause();
+ $("scare").style.display="none";
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+};
+</script>
+</body>
+</html>
